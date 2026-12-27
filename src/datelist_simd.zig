@@ -228,5 +228,15 @@ test "cohortIntersectCount counts only shared days, in vector lanes and in the t
             try std.testing.expectEqual(@as(usize, 1), cohortIntersectCount(w, &a, &b));
             b[i] = DL.fromBits(0b10);
         }
+        // Same, with the only shared day in the oldest bit of the window, so
+        // lanes narrowed to fewer bits would miss it.
+        const oldest = @as(DL.Int, 1) << (w - 1);
+        for (0..len) |i| {
+            a[i] = DL.fromBits(oldest | 0b01);
+            b[i] = DL.fromBits(oldest | 0b10);
+            try std.testing.expectEqual(@as(usize, 1), cohortIntersectCount(w, &a, &b));
+            a[i] = DL.fromBits(0b01);
+            b[i] = DL.fromBits(0b10);
+        }
     }
 }
