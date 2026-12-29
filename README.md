@@ -132,7 +132,7 @@ predicate is `d.anyActiveWithin(7)`. Cohort algebra (`AND` / `OR` /
 ## Credit
 
 Concept adapted from [Zach Wilson](https://www.linkedin.com/in/eczachly) (DataExpert.io).
-Frontier port by Sean Collins (`sean@sunlitmoon.online`).
+Frontier port by SMC17.
 
 ## License
 
