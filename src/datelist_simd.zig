@@ -212,3 +212,31 @@ test "cohortIntersectCount on disjoint cohorts is 0" {
     };
     try std.testing.expectEqual(@as(usize, 0), cohortIntersectCount(32, &a, &b));
 }
+
+test "cohortIntersectCount counts only shared days, in vector lanes and in the tail" {
+    inline for (.{ 8, 16, 32, 64, 128 }) |w| {
+        const DL = datelist.Datelist(w);
+        // Two full vector chunks plus a scalar tail.
+        const len = 2 * laneCount(DL.Int) + 3;
+        // Every entity is non-empty on both sides, with no day in common.
+        var a = [_]DL{DL.fromBits(0b01)} ** len;
+        var b = [_]DL{DL.fromBits(0b10)} ** len;
+        try std.testing.expectEqual(@as(usize, 0), cohortIntersectCount(w, &a, &b));
+        // Give one entity at a time a shared day. Exactly that one counts.
+        for (0..len) |i| {
+            b[i] = DL.fromBits(0b11);
+            try std.testing.expectEqual(@as(usize, 1), cohortIntersectCount(w, &a, &b));
+            b[i] = DL.fromBits(0b10);
+        }
+        // Same, with the only shared day in the oldest bit of the window, so
+        // lanes narrowed to fewer bits would miss it.
+        const oldest = @as(DL.Int, 1) << (w - 1);
+        for (0..len) |i| {
+            a[i] = DL.fromBits(oldest | 0b01);
+            b[i] = DL.fromBits(oldest | 0b10);
+            try std.testing.expectEqual(@as(usize, 1), cohortIntersectCount(w, &a, &b));
+            a[i] = DL.fromBits(0b01);
+            b[i] = DL.fromBits(0b10);
+        }
+    }
+}

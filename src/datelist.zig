@@ -298,3 +298,16 @@ test "fromBits / activeAt / popcount are pure value-semantics" {
     try std.testing.expectEqual(@as(u32, 0b1010), a.bits);
     try std.testing.expectEqual(@as(u32, 0b0101), b.bits);
 }
+
+test "eql is true only for identical bitmaps" {
+    inline for (.{ 8, 16, 32, 64, 128 }) |w| {
+        const DL = Datelist(w);
+        const a = DL.fromBits(0b101);
+        try std.testing.expect(a.eql(DL.fromBits(0b101)));
+        try std.testing.expect(DL.empty.eql(DL.empty));
+        try std.testing.expect(DL.full.eql(DL.full));
+        // One differing bit at either end of the window is enough.
+        try std.testing.expect(!a.eql(DL.fromBits(0b100)));
+        try std.testing.expect(!DL.empty.eql(DL.fromBits(@as(DL.Int, 1) << (w - 1))));
+    }
+}
